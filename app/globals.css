@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "vazirmatn/Vazirmatn-font-face.css";
+
+@theme {
+  /* ── پالت تم «وسنا» ── */
+  --color-cream: #f7f2e8;
+  --color-cream2: #f1eada;
+  --color-sand: #e7dcc4;
+  --color-sand2: #decfb2;
+  --color-ink: #2c251b;
+  --color-muted: #877b66;
+  --color-burgundy: #5e1f2e;
+  --color-burgundy-deep: #431420;
+  --color-burgundy-soft: #7c2d3e;
+  --color-burgundy-ghost: #6b2536;
+  --color-olive: #47522e;
+  --color-olive-deep: #333c1e;
+  --color-olive-soft: #5e6c42;
+  --color-gold: #c0a272;
+  --color-rose-cream: #e9d9c9;
+
+  --font-sans: Vazirmatn, "Vazirmatn RD", Tahoma, "Segoe UI", sans-serif;
+
+  --shadow-soft: 0 18px 40px -18px rgb(70 55 30 / 0.25);
+  --shadow-card: 0 24px 55px -24px rgb(60 45 20 / 0.35);
+}
+
+/* ── پایه ── */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-olive);
+  color: #fff;
+}
+
+/* اسکرول‌بار ظریف */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sand2);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── کلاس‌های کمکی طرح ── */
+.btn-oval {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.9rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+  overflow: hidden;
+}
+.btn-oval:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+.btn-oval .btn-arrow {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-oval:hover .btn-arrow {
+  transform: translateX(-4px); /* در RTL جهت جلو به چپ است */
+}
+
+.card-soft {
+  background: var(--color-cream2);
+  border-radius: 2.4rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.chip-soft {
+  background: var(--color-cream2);
+  border: 1px solid rgb(199 178 138 / 0.35);
+}
+
+/* برچسب بخش */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  letter-spacing: 0.02em;
+}
+
+.gold-line {
+  height: 2px;
+  width: 3.2rem;
+  border-radius: 99px;
+  background: linear-gradient(to left, var(--color-gold), transparent);
+}
+
+/* ورودی فرم */
+.input-soft {
+  width: 100%;
+  background: var(--color-cream2);
+  border: 1px solid rgb(199 178 138 / 0.4);
+  border-radius: 1.4rem;
+  padding: 0.85rem 1.3rem;
+  font-size: 0.92rem;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.input-soft::placeholder {
+  color: var(--color-muted);
+}
+.input-soft:focus {
+  border-color: var(--color-olive-soft);
+  box-shadow: 0 0 0 4px rgb(94 108 66 / 0.12);
+  background: #fffdf8;
+}
+
+/* انیمیشن شناور */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.animate-float {
+  animation: float-y 5s ease-in-out infinite;
+}
+
+/* نوار متحرک مجله */
+@keyframes marquee-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+.marquee-track {
+  animation: marquee-rtl 28s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
