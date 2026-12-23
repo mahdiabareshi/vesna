@@ -5,17 +5,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# برای انتشار خروجی استاتیک داخل خود شاخه‌ی main
+# (حالت legacy گیت‌هاب پیجز که از ریشه‌ی main می‌خواند)
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,18 +35,25 @@ jobs:
       - name: Build (static export)
         run: npm run build:pages
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: out
+      - name: Add .nojekyll
+        run: touch out/.nojekyll
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish static export to main root
+        run: |
+          git config user.name "vesna-deploy-bot"
+          git config user.email "vesna-deploy-bot@users.noreply.github.com"
+
+          # پاکسازی خروجی‌های بیلد قبلی از ریشه تا فایل‌های قدیمی انباشته نشوند
+          rm -rf _next images 404.html index.html .nojekyll sitemap.xml robots.txt
+
+          # کپی کامل خروجی استاتیک در ریشه‌ی شاخه
+          cp -r out/. ./
+          touch .nojekyll
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "هیچ تغییری برای انتشار وجود ندارد"
+            exit 0
+          fi
+          git commit -m "deploy: انتشار خروجی استاتیک [skip ci]"
+          git push origin main
