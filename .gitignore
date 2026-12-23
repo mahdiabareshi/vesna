@@ -4,6 +4,7 @@ node_modules/
 # بیلد نکست
 .next/
 out/
+*.tsbuildinfo
 
 # محیط
 .env*
