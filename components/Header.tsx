@@ -26,6 +26,19 @@ export default function Header() {
   const badgeRef = useRef<HTMLSpanElement>(null);
   const wishRef = useRef<HTMLSpanElement>(null);
   const toastRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  /* ── ورود استگر عناصر هدر هنگام بارگذاری صفحه ── */
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".hd-part",
+        { y: -16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, stagger: 0.05, ease: "power3.out" }
+      );
+    }, headerRef);
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -70,6 +83,7 @@ export default function Header() {
   return (
     <>
       <header
+        ref={headerRef}
         className={cx(
           "fixed top-0 inset-x-0 z-50 transition-all duration-500",
           scrolled
@@ -79,7 +93,9 @@ export default function Header() {
       >
         <div className="mx-auto max-w-7xl px-4 md:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
           {/* لوگو */}
-          <Logo />
+          <div className="hd-part">
+            <Logo />
+          </div>
 
           {/* منوی اصلی — دسکتاپ */}
           <nav className="hidden md:flex items-center gap-7">
@@ -90,7 +106,7 @@ export default function Header() {
                   key={l.href}
                   href={l.href}
                   className={cx(
-                    "relative text-[0.92rem] font-semibold transition-colors duration-300",
+                    "hd-part relative text-[0.92rem] font-semibold transition-colors duration-300",
                     active ? "text-burgundy" : "text-ink/70 hover:text-olive"
                   )}
                 >
@@ -107,7 +123,7 @@ export default function Header() {
           </nav>
 
           {/* آیکن‌ها */}
-          <div className="flex items-center gap-1.5 md:gap-2">
+          <div className="hd-part flex items-center gap-1.5 md:gap-2">
             <IconBtn label="جست‌وجو" onClick={() => setSearchOpen(true)}>
               <Search size={19} strokeWidth={1.7} />
             </IconBtn>

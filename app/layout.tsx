@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
 import ProductModal from "@/components/ProductModal";
+import ScrollProgress from "@/components/anim/ScrollProgress";
 
 export const metadata: Metadata = {
   title: "وسنا | فروشگاه مبلمان و دکوراسیون",
@@ -19,6 +20,7 @@ export default function RootLayout({
     <html lang="fa" dir="rtl">
       <body className="antialiased">
         <StoreProvider>
+          <ScrollProgress />
           <Header />
           {children}
           <Footer />

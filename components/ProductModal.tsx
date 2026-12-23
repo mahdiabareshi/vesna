@@ -37,7 +37,7 @@ export default function ProductModal() {
     setColorIdx(0);
   }, [activeProduct?.id]);
 
-  /* انیمیشن ورود */
+  /* انیمیشن ورود — غنی‌تر: عکس با کلیپ‌پت باز می‌شود + استگر بخش‌ها */
   useEffect(() => {
     if (!open) return;
     const ctx = gsap.context(() => {
@@ -48,18 +48,28 @@ export default function ProductModal() {
       );
       gsap.fromTo(
         panel.current,
-        { y: 48, opacity: 0, scale: 0.95 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }
+        { y: 42, opacity: 0, scale: 0.965 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }
       );
       gsap.fromTo(
-        ".pm-part",
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, delay: 0.2, ease: "power2.out" }
+        ".pm-photo-box",
+        { clipPath: "inset(0 0 100% 0)" },
+        { clipPath: "inset(0 0 0% 0)", duration: 1, ease: "expo.out", delay: 0.15 }
       );
       gsap.fromTo(
         ".pm-photo",
-        { scale: 1.12 },
-        { scale: 1, duration: 1.1, ease: "expo.out", delay: 0.15 }
+        { scale: 1.18 },
+        { scale: 1, duration: 1.4, ease: "expo.out", delay: 0.15 }
+      );
+      gsap.fromTo(
+        ".pm-part",
+        { y: 22, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, delay: 0.3, ease: "power2.out" }
+      );
+      gsap.fromTo(
+        ".pm-close",
+        { scale: 0, rotate: -90 },
+        { scale: 1, rotate: 0, duration: 0.5, delay: 0.45, ease: "back.out(2)" }
       );
     });
     return () => ctx.revert();
@@ -84,7 +94,7 @@ export default function ProductModal() {
   return (
     <div
       ref={overlay}
-      className="fixed inset-0 z-[75] grid place-items-center bg-olive-deep/50 backdrop-blur-sm px-3 md:px-4 py-6"
+      className="fixed inset-0 z-[75] grid place-items-center bg-olive-deep/55 backdrop-blur-md p-2.5 md:p-4"
       onClick={closeProduct}
       role="dialog"
       aria-modal="true"
@@ -92,7 +102,7 @@ export default function ProductModal() {
     >
       <div
         ref={panel}
-        className="relative card-soft max-w-4xl w-full shadow-card max-h-[92vh] overflow-y-auto"
+        className="relative card-soft w-full h-full shadow-card overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* دکمه بستن */}
@@ -100,34 +110,34 @@ export default function ProductModal() {
           type="button"
           aria-label="بستن پنجره"
           onClick={closeProduct}
-          className="absolute top-4 left-4 z-20 grid place-items-center w-10 h-10 rounded-full bg-cream text-ink/60 shadow-soft hover:text-burgundy hover:scale-110 transition-all duration-300"
+          className="pm-close absolute top-4 left-4 z-20 grid place-items-center w-11 h-11 rounded-full bg-cream text-ink/60 shadow-soft hover:text-burgundy hover:scale-110 transition-all duration-300"
         >
-          <X size={18} />
+          <X size={19} />
         </button>
 
-        <div className="grid md:grid-cols-2">
-          {/* ── عکس بزرگ — سمت چپ ── */}
-          <div className="order-1 md:order-2 p-4 md:p-5">
-            <div className="relative overflow-hidden rounded-[2rem] bg-cream h-64 md:h-full min-h-[300px]">
-              <img
-                src={p.image}
-                alt={p.name}
-                className="pm-photo w-full h-full object-cover"
-              />
-              {p.tag && (
-                <span className="absolute top-4 right-4 bg-olive text-cream text-[11px] font-bold px-3 py-1.5 rounded-full">
-                  {p.tag}
-                </span>
-              )}
-              <span className="absolute bottom-4 right-4 bg-cream/90 backdrop-blur text-[11px] font-bold text-olive-deep px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
-                <Star size={13} className="text-gold" fill="currentColor" strokeWidth={0} />
-                {faNum(p.rating)} از ۵ — امتیاز مشتریان
+        <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] md:grid-rows-1 md:grid-cols-2">
+          {/* ── عکس بزرگ تمام‌قاب — سمت چپ ── */}
+          <div className="pm-photo-box order-1 md:order-2 relative h-[34vh] md:h-full overflow-hidden bg-cream">
+            <img
+              src={p.image}
+              alt={p.name}
+              className="pm-photo w-full h-full object-cover"
+            />
+            {/* پوشش گرادیانی ظریف برای یکپارچگی با پنل */}
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-olive-deep/25 to-transparent pointer-events-none" />
+            {p.tag && (
+              <span className="absolute top-4 right-4 bg-olive text-cream text-[11px] font-bold px-3 py-1.5 rounded-full">
+                {p.tag}
               </span>
-            </div>
+            )}
+            <span className="absolute bottom-4 right-4 bg-cream/90 backdrop-blur text-[11px] font-bold text-olive-deep px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
+              <Star size={13} className="text-gold" fill="currentColor" strokeWidth={0} />
+              {faNum(p.rating)} از ۵ — امتیاز مشتریان
+            </span>
           </div>
 
-          {/* ── توضیحات و مشخصات — سمت راست ── */}
-          <div className="order-2 md:order-1 px-6 md:px-8 py-6 md:py-9 flex flex-col">
+          {/* ── توضیحات و مشخصات — سمت راست (اسکرول داخل ستون) ── */}
+          <div className="order-2 md:order-1 px-6 md:px-10 py-6 md:py-10 flex flex-col overflow-y-auto min-h-0">
             <span className="pm-part eyebrow">
               <span className="w-1.5 h-1.5 rounded-full bg-gold" />
               {categoryName(p.category)}

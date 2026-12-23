@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Instagram, Send, MessageCircle, ChevronLeft, ShieldCheck } from "lucide-react";
 import Logo from "./Logo";
 import Reveal from "./anim/Reveal";
+import Parallax from "./anim/Parallax";
 
 const cols = [
   {
@@ -53,14 +54,15 @@ export default function Footer() {
 
   return (
     <footer className="relative mt-20">
-      {/* موج بالای فوتر — کرم روی زرشکی روی زیتونی */}
-      <div className="relative h-24 md:h-32">
-        <svg
-          className="absolute inset-x-0 bottom-0 w-full h-full"
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          aria-hidden
-        >
+      {/* موج بالای فوتر — کرم روی زرشکی روی زیتونی + پارالاکس اسکرول */}
+      <div className="relative h-24 md:h-32 overflow-hidden">
+        <Parallax className="absolute inset-x-0 -top-3 -bottom-4" amount={5}>
+          <svg
+            className="w-full h-full"
+            viewBox="0 0 1440 160"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
           <path
             d="M0,96 C240,150 480,40 720,70 C960,100 1200,150 1440,90 L1440,160 L0,160 Z"
             fill="#5e1f2e"
@@ -69,7 +71,8 @@ export default function Footer() {
             d="M0,120 C260,160 520,60 760,90 C1000,120 1240,165 1440,115 L1440,160 L0,160 Z"
             fill="#3d4527"
           />
-        </svg>
+          </svg>
+        </Parallax>
       </div>
 
       <div className="relative bg-[#3d4527] text-cream overflow-hidden">

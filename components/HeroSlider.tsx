@@ -4,8 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { heroSlides } from "@/lib/data";
 import { cx } from "@/lib/utils";
+import Magnetic from "./anim/Magnetic";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * بنر «مجموعه‌ی ویژه» — زیر هیرو؛ حباب زرشکی + عکس مبل + انیمیشن‌های GSAP
@@ -40,6 +44,43 @@ export default function HeroSlider() {
           { clipPath: "inset(0 0 0 0% round 2.6rem)", duration: 1.25, ease: "expo.out" },
           "-=1"
         );
+
+      /* ── پارالاکس اسکرول تصاویر (افکت کن‌برنز همراه اسکرول) ── */
+      gsap.utils.toArray<HTMLElement>(".hero-img").forEach((img) => {
+        gsap.fromTo(
+          img,
+          { yPercent: -3 },
+          {
+            yPercent: 3,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.2,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      /* ── پارالاکس عمق حباب زرشکی هنگام اسکرول (دامنه کم برای حفظ قاب) ── */
+      gsap.fromTo(
+        ".hero-parallax-blob",
+        { yPercent: -1.2 },
+        {
+          yPercent: 1.2,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.4,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
       played.current = true;
     }, el);
     return () => ctx.revert();
@@ -62,7 +103,7 @@ export default function HeroSlider() {
       });
       el.querySelectorAll<HTMLElement>(".hero-img").forEach((img, i) => {
         gsap.to(img, {
-          scale: i === idx ? 1 : 1.08,
+          scale: i === idx ? 1.08 : 1.16,
           duration: 1.15,
           ease: "power2.out",
         });
@@ -126,7 +167,7 @@ export default function HeroSlider() {
 
   return (
     <section
-      className="mx-auto max-w-7xl px-4 md:px-8 mt-12 md:mt-16"
+      className="mx-auto max-w-7xl px-4 md:px-8 pt-24 md:pt-28"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       ref={root}
@@ -198,12 +239,14 @@ export default function HeroSlider() {
                 {slide.desc}
               </p>
               <div className="hero-part mt-6">
-                <Link href={slide.href} className="btn-oval bg-cream text-olive-deep hover:bg-white">
-                  {slide.cta}
-                  <span className="btn-arrow grid place-items-center w-8 h-8 rounded-full bg-olive text-cream">
-                    <ArrowLeft size={15} />
-                  </span>
-                </Link>
+                <Magnetic>
+                  <Link href={slide.href} className="btn-oval bg-cream text-olive-deep hover:bg-white">
+                    {slide.cta}
+                    <span className="btn-arrow grid place-items-center w-8 h-8 rounded-full bg-olive text-cream">
+                      <ArrowLeft size={15} />
+                    </span>
+                  </Link>
+                </Magnetic>
               </div>
 
               {/* نقطه‌های اسلاید */}

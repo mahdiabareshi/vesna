@@ -19,11 +19,11 @@ export default function ServiceStrip({ compact = false }: { compact?: boolean })
           return (
             <li
               key={s.id}
-              className={`flex flex-col items-center text-center gap-2.5 px-3 ${
+              className={`group flex flex-col items-center text-center gap-2.5 px-3 ${
                 i !== 0 ? "md:border-r md:border-sand2/60" : ""
               } ${i >= 2 ? "border-t border-sand2/60 md:border-t-0 pt-4 md:pt-0" : ""}`}
             >
-              <span className="grid place-items-center w-12 h-12 rounded-full bg-cream text-olive border border-sand2/50">
+              <span className="grid place-items-center w-12 h-12 rounded-full bg-cream text-olive border border-sand2/50 transition-all duration-500 group-hover:scale-110 group-hover:bg-olive group-hover:text-cream group-hover:border-olive">
                 <Icon size={21} strokeWidth={1.5} />
               </span>
               <div>

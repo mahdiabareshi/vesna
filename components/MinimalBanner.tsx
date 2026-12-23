@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { withBase } from "@/lib/utils";
+import Magnetic from "./anim/Magnetic";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -62,15 +63,17 @@ export default function MinimalBanner() {
             سادگیِ هوشمندانه، زیباییِ ماندگار؛ طرح‌هایی کم‌حجم اما پرجزئیات برای
             فضاهای آرام و دقیق.
           </p>
-          <Link
-            href="/collections"
-            className="btn-oval mt-2 bg-olive text-cream hover:bg-olive-deep"
-          >
-            مشاهده مجموعه
-            <span className="btn-arrow grid place-items-center w-8 h-8 rounded-full bg-cream text-olive">
-              <ArrowLeft size={15} />
-            </span>
-          </Link>
+          <Magnetic className="mt-2 w-fit">
+            <Link
+              href="/collections"
+              className="btn-oval bg-olive text-cream hover:bg-olive-deep"
+            >
+              مشاهده مجموعه
+              <span className="btn-arrow grid place-items-center w-8 h-8 rounded-full bg-cream text-olive">
+                <ArrowLeft size={15} />
+              </span>
+            </Link>
+          </Magnetic>
         </div>
 
         {/* تصویر — در RTL سمت چپ؛ عکس کراپ‌شده تا مبل کامل دیده شود */}

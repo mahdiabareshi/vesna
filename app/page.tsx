@@ -1,4 +1,3 @@
-import HeroBanner from "@/components/HeroBanner";
 import HeroSlider from "@/components/HeroSlider";
 import CategoryRow from "@/components/CategoryRow";
 import MinimalBanner from "@/components/MinimalBanner";
@@ -12,10 +11,7 @@ import { stats } from "@/lib/data";
 export default function HomePage() {
   return (
     <main className="pb-6">
-      {/* ── هیرو ── */}
-      <HeroBanner />
-
-      {/* ── بخش «مجموعه‌ی ویژه» — درست زیر هیرو ── */}
+      {/* ── بخش «مجموعه‌ی ویژه» — شروع سایت ── */}
       <HeroSlider />
 
       {/* ── دسته‌بندی‌ها ── */}

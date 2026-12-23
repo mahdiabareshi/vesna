@@ -1,4 +1,5 @@
 import Reveal from "./anim/Reveal";
+import DrawLine from "./anim/DrawLine";
 
 type Props = {
   eyebrow?: string;
@@ -22,7 +23,7 @@ export default function SectionHeading({ eyebrow, title, desc, align = "center" 
       <h2 className="text-2xl md:text-[2rem] font-extrabold text-olive-deep leading-snug">
         {title}
       </h2>
-      <span className="gold-line" aria-hidden />
+      <DrawLine />
       {desc && <p className="text-sm text-muted leading-6 max-w-lg">{desc}</p>}
     </Reveal>
   );
