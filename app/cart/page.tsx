@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Trash2,
@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   PartyPopper,
 } from "lucide-react";
-import gsap from "gsap";
 import PageHeader from "@/components/PageHeader";
 import { useStore } from "@/components/StoreContext";
 import { categoryName } from "@/lib/data";
@@ -22,43 +21,6 @@ export default function CartPage() {
   const { cart, cartTotal, setQty, removeFromCart, clearCart, products, placeOrder } =
     useStore();
   const [done, setDone] = useState<string | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const sideRef = useRef<HTMLDivElement>(null);
-
-  /* ورود پلکانی اقلام */
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el.querySelectorAll(".cart-row"),
-        { x: 40, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: "power3.out" }
-      );
-    }, el);
-    return () => ctx.revert();
-  }, [cart.length]);
-
-  useEffect(() => {
-    if (sideRef.current) {
-      gsap.fromTo(
-        sideRef.current,
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, delay: 0.2, ease: "power3.out" }
-      );
-    }
-  }, []);
-
-  /* اورلی ثبت موفق سفارش */
-  useEffect(() => {
-    if (done) {
-      gsap.fromTo(
-        ".order-done",
-        { scale: 0.85, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)" }
-      );
-    }
-  }, [done]);
 
   const rows = cart
     .map((i) => ({ ...i, product: products.find((p) => p.id === i.id) }))
@@ -96,7 +58,7 @@ export default function CartPage() {
         ) : (
           <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
             {/* اقلام سبد */}
-            <div ref={listRef} className="flex flex-col gap-4">
+            <div key={cart.length} className="anim-run flex flex-col gap-4">
               {rows.map(({ product, qty }) => (
                 <div
                   key={product!.id}
@@ -171,7 +133,7 @@ export default function CartPage() {
             </div>
 
             {/* خلاصه سفارش */}
-            <aside ref={sideRef} className="card-soft p-6 lg:sticky lg:top-24">
+            <aside className="fx-up card-soft p-6 lg:sticky lg:top-24" style={{ animationDelay: "0.2s", "--ay": "26px" } as React.CSSProperties}>
               <h2 className="font-extrabold text-ink">خلاصه سفارش</h2>
               <div className="mt-4 space-y-3 text-sm">
                 <div className="flex items-center justify-between text-ink/70">
@@ -217,7 +179,7 @@ export default function CartPage() {
       {/* اورلی موفقیت */}
       {done && (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-olive-deep/50 backdrop-blur-sm px-4">
-          <div className="order-done card-soft max-w-sm w-full p-8 text-center shadow-card">
+          <div className="fx-pop order-done card-soft max-w-sm w-full p-8 text-center shadow-card">
             <span className="mx-auto grid place-items-center w-16 h-16 rounded-full bg-olive/10 text-olive">
               <PartyPopper size={28} strokeWidth={1.6} />
             </span>

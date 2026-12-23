@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import gsap from "gsap";
 
 type Props = {
   children: ReactNode;
@@ -15,59 +14,50 @@ type Props = {
 };
 
 /**
- * ظرف انیمیشن ظاهرشدن هنگام اسکرول.
- * از IntersectionObserver استفاده می‌کند تا با هر سرعت اسکرولی هم اجرا شود؛
- * خود حرکت با GSAP انجام می‌شود.
+ * ظرف «ظاهرشدن آرام محتوا هنگام اسکرول» — نسخه‌ی سبک بدون GSAP.
+ * فقط opacity و transform (بدون فیلتر blur) تا روی موبایل هم روان باشد.
+ * مخفی/ظاهر شدن با CSS انجام می‌شود و IntersectionObserver فقط کلاس می‌دهد.
  */
 export default function Reveal({
   children,
   className,
-  y = 44,
+  y = 26,
   delay = 0,
-  stagger = 0.09,
+  stagger = 0.08,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
     const kids = Array.from(el.children) as HTMLElement[];
-    if (!kids.length) return;
+    kids.forEach((k, i) => {
+      k.style.transitionDelay = `${(delay + i * stagger).toFixed(2)}s`;
+    });
 
-    const ctx = gsap.context(() => {
-      gsap.set(kids, { opacity: 0, y, filter: "blur(8px)" });
-      const anim = gsap.to(kids, {
-        opacity: 1,
-        y: 0,
-        filter: "blur(0px)",
-        duration: 1,
-        ease: "power3.out",
-        delay,
-        stagger,
-        paused: true,
-      });
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            el.classList.add("rv-on");
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" }
+    );
+    io.observe(el);
 
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              anim.play();
-              io.disconnect();
-            }
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-      );
-      io.observe(el);
-
-      return () => io.disconnect();
-    }, el);
-
-    return () => ctx.revert();
+    return () => io.disconnect();
   }, [y, delay, stagger]);
 
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      className={`rv ${className ?? ""}`}
+      style={{ "--rv-y": `${y}px` } as React.CSSProperties}
+    >
       {children}
     </div>
   );

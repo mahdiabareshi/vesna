@@ -1,56 +1,14 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { withBase } from "@/lib/utils";
 import Magnetic from "./anim/Magnetic";
 
-gsap.registerPlugin(ScrollTrigger);
-
 /**
- * بنر «مبلمان مینیمال» — عکس مبل سبز داخل حباب + پارالاکس اسکرول
+ * بنر «مبلمان مینیمال» — عکس مبل سبز داخل حباب + حباب‌های شناور با انیمیشن CSS
  */
 export default function MinimalBanner() {
-  const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      /* پارالاکس ملایم تصویر با اسکرول — دامنه کم تا از قاب بیرون نزند */
-      gsap.fromTo(
-        ".mb-img",
-        { yPercent: -4 },
-        {
-          yPercent: 4,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 },
-        }
-      );
-      /* شکل‌های بیضی شناور */
-      gsap.to(".mb-bubble", {
-        y: -14,
-        duration: 3.2,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-      });
-      gsap.to(".mb-bubble2", {
-        y: 12,
-        duration: 3.8,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <div ref={root} className="relative">
+    <div className="relative">
       <div className="relative card-soft overflow-hidden md:h-[340px] grid md:grid-cols-[1fr_1.05fr]">
         {/* متن — در RTL سمت راست */}
         <div className="relative order-2 md:order-1 px-7 md:px-12 py-8 md:py-0 flex flex-col justify-center items-start gap-3 text-right">
@@ -78,16 +36,17 @@ export default function MinimalBanner() {
 
         {/* تصویر — در RTL سمت چپ؛ عکس کراپ‌شده تا مبل کامل دیده شود */}
         <div className="relative order-1 md:order-2 h-64 md:h-full overflow-hidden md:rounded-se-[5rem]">
-          <div className="absolute inset-0 md:-inset-y-10">
+          <div className="absolute inset-0">
             <img
               src={withBase("/images/minimal-banner.jpg")}
               alt="مبل تک‌نفره سبز زیتونی از مجموعه مینیمال وسنا به همراه میز کناری و لیوان"
               loading="lazy"
+              decoding="async"
               className="mb-img w-full h-full object-cover"
             />
           </div>
-          {/* حباب بیضی جزئیات */}
-          <div className="mb-bubble hidden md:block absolute top-10 -right-7 w-24 h-32 rounded-full overflow-hidden border-4 border-cream shadow-soft rotate-12 z-10">
+          {/* حباب بیضی جزئیات — شناور با انیمیشن CSS */}
+          <div className="mb-bubble float-a hidden md:block absolute top-10 -right-7 w-24 h-32 rounded-full overflow-hidden border-4 border-cream shadow-soft rotate-12 z-10">
             <img
               src={withBase("/images/minimal-detail.png")}
               alt=""
@@ -95,7 +54,7 @@ export default function MinimalBanner() {
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="mb-bubble2 hidden md:block absolute bottom-8 right-16 w-12 h-12 rounded-full bg-olive/80 border-4 border-cream shadow-soft" />
+          <div className="mb-bubble2 float-b hidden md:block absolute bottom-8 right-16 w-12 h-12 rounded-full bg-olive/80 border-4 border-cream shadow-soft" />
         </div>
 
         {/* برگ تزئینی */}

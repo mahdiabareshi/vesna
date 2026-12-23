@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -17,7 +17,6 @@ import {
   ShoppingBag,
   Star,
 } from "lucide-react";
-import gsap from "gsap";
 import { categories } from "@/lib/data";
 import type { Product } from "@/lib/data";
 import { useStore } from "@/components/StoreContext";
@@ -42,29 +41,6 @@ const imageOptions = [
 /* ───────────────── داشبورد ───────────────── */
 export function DashboardSection({ go }: { go: (tab: string) => void }) {
   const { products, orders, wishlist, users } = useStore();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".stat-card",
-        { y: 30, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.55, stagger: 0.08, ease: "power3.out" }
-      );
-      gsap.fromTo(
-        ".dash-row",
-        { x: 30, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.5, stagger: 0.06, delay: 0.25, ease: "power2.out" }
-      );
-      gsap.fromTo(
-        ".dash-bar",
-        { scaleY: 0, transformOrigin: "bottom center" },
-        { scaleY: 1, duration: 0.8, stagger: 0.05, delay: 0.35, ease: "expo.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, []);
 
   const totalSales = orders.reduce((s, o) => s + o.total, 0);
 
@@ -116,11 +92,11 @@ export function DashboardSection({ go }: { go: (tab: string) => void }) {
   const maxSales = Math.max(...weeklySales.map((d) => d.sales));
 
   return (
-    <div ref={ref} className="space-y-6">
+    <div className="anim-run space-y-6">
       {/* کارت‌های آماری */}
       <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
-        {cards.map((c) => (
-          <div key={c.id} className="stat-card card-soft p-5">
+        {cards.map((c, bi) => (
+          <div key={c.id} className="stat-card card-soft p-5" style={{ "--bi": bi } as React.CSSProperties}>
             <span className={`grid place-items-center w-11 h-11 rounded-2xl ${c.tone}`}>
               <c.icon size={20} strokeWidth={1.8} />
             </span>
@@ -144,12 +120,12 @@ export function DashboardSection({ go }: { go: (tab: string) => void }) {
             </button>
           </div>
           <div className="mt-5 flex items-end justify-between gap-2 h-36">
-            {weeklySales.map((d) => (
+            {weeklySales.map((d, bi) => (
               <div key={d.day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
                 <span className="text-[10px] font-bold text-muted">{faNum(d.sales)}</span>
                 <div
                   className="dash-bar w-full max-w-9 rounded-t-xl rounded-b bg-gradient-to-t from-burgundy to-burgundy-soft/80"
-                  style={{ height: `${(d.sales / maxSales) * 100}%` }}
+                  style={{ height: `${(d.sales / maxSales) * 100}%`, "--bi": bi } as React.CSSProperties}
                 />
                 <span className="text-[10px] text-muted">{d.day}</span>
               </div>
@@ -170,10 +146,11 @@ export function DashboardSection({ go }: { go: (tab: string) => void }) {
             </button>
           </div>
           <ul className="mt-4 space-y-2.5">
-            {orders.slice(0, 4).map((o) => (
+            {orders.slice(0, 4).map((o, bi) => (
               <li
                 key={o.id}
                 className="dash-row flex flex-wrap items-center gap-3 chip-soft rounded-2xl px-4 py-3"
+                style={{ "--bi": bi } as React.CSSProperties}
               >
                 <span className="text-[12px] font-extrabold text-ink" dir="ltr">
                   {o.id}
@@ -229,19 +206,6 @@ export function ProductsSection() {
   const { products, addProduct, updateProduct, deleteProduct } = useStore();
   const [form, setForm] = useState<typeof emptyForm | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".adm-row",
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: "power2.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, [products.length]);
 
   const openAdd = () => setForm({ ...emptyForm });
   const openEdit = (p: Product) =>
@@ -280,7 +244,7 @@ export function ProductsSection() {
   };
 
   return (
-    <div ref={ref}>
+    <div key={products.length} className="anim-run">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-extrabold text-ink">
           محصولات فروشگاه
@@ -554,19 +518,6 @@ export function ProductsSection() {
 /* ───────────────── سفارش‌ها ───────────────── */
 export function OrdersSection() {
   const { orders } = useStore();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".ord-row",
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: "power2.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, [orders.length]);
 
   const statusColor = (s: string) =>
     s === "تحویل شده"
@@ -576,7 +527,7 @@ export function OrdersSection() {
         : "bg-burgundy/10 text-burgundy";
 
   return (
-    <div ref={ref}>
+    <div key={orders.length} className="anim-run">
       <h3 className="font-extrabold text-ink mb-4">
         سفارش‌های فروشگاه
         <span className="ms-2 text-[12px] font-semibold text-muted">
@@ -635,22 +586,9 @@ export function OrdersSection() {
 /* ───────────────── تنظیمات ───────────────── */
 export function SettingsSection() {
   const { resetProducts, products } = useStore();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ref.current,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, []);
 
   return (
-    <div ref={ref} className="space-y-5 max-w-xl">
+    <div className="fx-rise space-y-5 max-w-xl">
       <div className="card-soft p-6">
         <h3 className="font-extrabold text-ink flex items-center gap-2">
           <Settings size={18} className="text-olive" />

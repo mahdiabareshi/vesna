@@ -1,14 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
- * نوار پیشرفت اسکرول — خط طلایی باریک بالای صفحه
- * با اسکرول کاربر به‌صورت نرم پر می‌شود (GSAP ScrollTrigger)
+ * نوار پیشرفت اسکرول — خط طلایی باریک بالای صفحه.
+ * نسخه‌ی سبک: با requestAnimationFrame و passive listener (بدون GSAP)
  */
 export default function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
@@ -16,31 +12,34 @@ export default function ScrollProgress() {
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: "none",
-          transformOrigin: "100% 50%", /* در RTL از راست پر می‌شود */
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.4,
-          },
-        }
-      );
-    }, el);
-    return () => ctx.revert();
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      el.style.transform = `scaleX(${p.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
     <div className="fixed top-0 inset-x-0 h-[3px] z-[70] pointer-events-none" aria-hidden>
       <div
         ref={bar}
-        className="h-full w-full scale-x-0 bg-gradient-to-l from-gold via-[#c9a227] to-burgundy rounded-full"
+        className="h-full w-full bg-gradient-to-l from-gold via-[#c9a227] to-burgundy rounded-full"
+        style={{ transform: "scaleX(0)", transformOrigin: "100% 50%" }}
       />
     </div>
   );

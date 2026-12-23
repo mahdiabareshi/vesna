@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Heart, ShoppingCart, Star, Eye } from "lucide-react";
-import gsap from "gsap";
 import { useStore } from "./StoreContext";
 import { faPrice } from "@/lib/utils";
 import { cx } from "@/lib/utils";
@@ -11,35 +9,6 @@ import type { Product } from "@/lib/data";
 export default function ProductCard({ product }: { product: Product }) {
   const { addToCart, toggleWish, wishlist, openProduct } = useStore();
   const wished = wishlist.has(product.id);
-  const tiltRef = useRef<HTMLButtonElement>(null);
-
-  /* ── تیلت سه‌بعدی ظریف عکس با حرکت ماوس (فقط نشانگر دقیق) ── */
-  useEffect(() => {
-    const el = tiltRef.current;
-    if (!el) return;
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.set(el, { transformPerspective: 750 });
-      const rx = gsap.quickTo(el, "rotationX", { duration: 0.55, ease: "power2.out" });
-      const ry = gsap.quickTo(el, "rotationY", { duration: 0.55, ease: "power2.out" });
-      const move = (e: MouseEvent) => {
-        const r = el.getBoundingClientRect();
-        const dx = (e.clientX - r.left) / r.width - 0.5;
-        const dy = (e.clientY - r.top) / r.height - 0.5;
-        ry(dx * 7);
-        rx(dy * -7);
-      };
-      const leave = () =>
-        gsap.to(el, { rotationX: 0, rotationY: 0, duration: 0.8, ease: "power3.out" });
-      el.addEventListener("mousemove", move);
-      el.addEventListener("mouseleave", leave);
-      return () => {
-        el.removeEventListener("mousemove", move);
-        el.removeEventListener("mouseleave", leave);
-      };
-    }, el);
-    return () => ctx.revert();
-  }, []);
 
   return (
     <article className="group relative card-soft p-3 pb-4 flex flex-col transition-all duration-500 hover:-translate-y-2 hover:shadow-card">
@@ -70,7 +39,6 @@ export default function ProductCard({ product }: { product: Product }) {
 
       {/* تصویر — کلیک: باز شدن پنجره‌ی جزئیات در همان صفحه */}
       <button
-        ref={tiltRef}
         type="button"
         aria-label={`مشاهده جزئیات ${product.name}`}
         onClick={() => openProduct(product.id)}
@@ -80,6 +48,7 @@ export default function ProductCard({ product }: { product: Product }) {
           src={product.image}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           className="w-full h-44 md:h-40 object-cover transition-transform duration-700 group-hover:scale-[1.07]"
         />
         {/* لایه‌ی «مشاهده جزئیات» هنگام هاور */}

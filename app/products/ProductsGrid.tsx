@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import gsap from "gsap";
 import { categoryName, categories } from "@/lib/data";
 import { cx, faNum } from "@/lib/utils";
 import ProductCard from "@/components/ProductCard";
@@ -11,7 +10,7 @@ import { SearchX } from "lucide-react";
 
 const filters = [{ id: "all", name: "همه محصولات" }, ...categories.map((c) => ({ id: c.id, name: c.name }))];
 
-/** گرید محصولات با فیلتر دسته‌بندی، جست‌وجو و انیمیشن GSAP هنگام تغییر */
+/** گرید محصولات با فیلتر دسته‌بندی، جست‌وجو و انیمیشن ورود CSS هنگام تغییر */
 export default function ProductsGrid() {
   const params = useSearchParams();
   const { products } = useStore();
@@ -30,26 +29,13 @@ export default function ProductsGrid() {
     return okCat && okQ;
   });
 
-  /* انیمیشن ورود کارت‌ها با هر تغییر فیلتر */
+  /* انیمیشن ورود کارت‌ها با هر تغییر فیلتر — سبک، فقط restart یک کلاس CSS */
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        grid.querySelectorAll(".p-card"),
-        { y: 34, opacity: 0, scale: 0.96, filter: "blur(5px)" },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          filter: "blur(0px)",
-          duration: 0.65,
-          stagger: 0.06,
-          ease: "power3.out",
-        }
-      );
-    }, grid);
-    return () => ctx.revert();
+    grid.classList.remove("anim-run");
+    void grid.offsetWidth; /* force reflow برای شروع دوباره انیمیشن */
+    grid.classList.add("anim-run");
   }, [active, q, products.length]);
 
   return (
@@ -88,7 +74,7 @@ export default function ProductsGrid() {
       {/* گرید */}
       <div
         ref={gridRef}
-        className="mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
+        className="anim-run mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
       >
         {list.map((p) => (
           <div key={p.id} className="p-card">

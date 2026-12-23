@@ -3,77 +3,39 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { collections } from "@/lib/data";
 import { faNum } from "@/lib/utils";
 
-gsap.registerPlugin(ScrollTrigger);
-
-/** کارت‌های مجموعه‌های ویژه با پارالاکس تصویر و ورود پلکانی */
+/** کارت‌های مجموعه‌های ویژه با ظاهرشدن آرام هنگام اسکرول (CSS سبک — بدون GSAP) */
 export default function CollectionsGrid() {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ctx = gsap.context(() => {
-      const cards = Array.from(el.querySelectorAll<HTMLElement>(".col-card"));
-
-      /* ورود کارت‌ها با IntersectionObserver */
-      gsap.set(cards, { y: 56, opacity: 0, scale: 0.96, filter: "blur(6px)" });
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const idx = cards.indexOf(entry.target as HTMLElement);
-              gsap.to(entry.target, {
-                y: 0,
-                opacity: 1,
-                scale: 1,
-                filter: "blur(0px)",
-                duration: 0.9,
-                delay: (idx % 3) * 0.12,
-                ease: "power3.out",
-              });
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.15, rootMargin: "0px 0px -6% 0px" }
-      );
-      cards.forEach((c) => io.observe(c));
-
-      /* پارالاکس ملایم تصاویر — وابسته به موقعیت اسکرول */
-      el.querySelectorAll<HTMLElement>(".col-img").forEach((img) => {
-        gsap.fromTo(
-          img,
-          { yPercent: -7 },
-          {
-            yPercent: 7,
-            ease: "none",
-            scrollTrigger: {
-              trigger: img.closest(".col-card"),
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            el.classList.add("rv-on");
+            io.disconnect();
           }
-        );
-      });
-
-      return () => io.disconnect();
-    }, el);
-    return () => ctx.revert();
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={root} className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {collections.map((c) => (
+    <div ref={root} className="col-grid grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {collections.map((c, i) => (
         <Link
           key={c.id}
           href={`/products`}
           className="col-card group relative block overflow-hidden rounded-[2.6rem] bg-cream2 shadow-soft transition-all duration-500 hover:shadow-card hover:-translate-y-1.5"
+          style={{ transitionDelay: `${(i % 3) * 0.12}s` }}
         >
           {/* تصویر */}
           <div className="relative h-56 md:h-64 overflow-hidden">
@@ -81,11 +43,12 @@ export default function CollectionsGrid() {
               src={c.image}
               alt={c.name}
               loading="lazy"
-              className="col-img w-full h-full object-cover scale-[1.18] transition-transform duration-700 group-hover:scale-[1.24]"
+              decoding="async"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.07]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-burgundy-deep/55 via-burgundy-deep/5 to-transparent" />
             {/* شمارنده اقلام */}
-            <span className="absolute top-5 left-5 bg-cream/90 backdrop-blur text-[11px] font-bold text-olive-deep px-3.5 py-1.5 rounded-full">
+            <span className="absolute top-5 left-5 bg-cream/90 text-[11px] font-bold text-olive-deep px-3.5 py-1.5 rounded-full">
               {faNum(c.items)} قلم کالا
             </span>
           </div>

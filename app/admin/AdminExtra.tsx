@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Users,
   UserPlus,
@@ -24,7 +24,6 @@ import {
   Copy,
   ExternalLink,
 } from "lucide-react";
-import gsap from "gsap";
 import { useStore } from "@/components/StoreContext";
 import type { Article } from "@/lib/data";
 import type { AdminUser } from "@/lib/adminData";
@@ -53,19 +52,6 @@ export function UsersSection() {
   const [form, setForm] = useState<typeof emptyUser | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".usr-row",
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.045, ease: "power2.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, [users.length]);
 
   const list = users.filter(
     (u) =>
@@ -96,7 +82,7 @@ export function UsersSection() {
   };
 
   return (
-    <div ref={ref}>
+    <div className="anim-run">
       {/* کارت‌های خلاصه */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         <MiniStat icon={Users} label="کل کاربران" value={faNum(users.length)} tone="text-olive bg-olive/10" />
@@ -278,37 +264,14 @@ export function UsersSection() {
 /* ═══════════════════ آمار سایت ═══════════════════ */
 
 export function SiteStatsSection() {
-  const ref = useRef<HTMLDivElement>(null);
   const [period, setPeriod] = useState<"week" | "month">("week");
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".st-card",
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: "power3.out" }
-      );
-      gsap.fromTo(
-        ".st-bar",
-        { scaleY: 0, transformOrigin: "bottom center" },
-        { scaleY: 1, duration: 0.9, stagger: 0.06, delay: 0.25, ease: "expo.out" }
-      );
-      gsap.fromTo(
-        ".st-line",
-        { scaleX: 0, transformOrigin: "right center" },
-        { scaleX: 1, duration: 0.8, stagger: 0.1, delay: 0.4, ease: "power2.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, [period]);
 
   const data = weeklyVisits;
   const max = Math.max(...data.map((d) => d.visits));
   const weekTotal = data.reduce((s, d) => s + d.visits, 0);
 
   return (
-    <div ref={ref} className="space-y-5">
+    <div key={period} className="anim-run space-y-5">
       {/* کارت‌های آمار */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         <MiniStat icon={Eye} label="بازدید امروز" value={faNum(1180)} tone="text-olive bg-olive/10" />
@@ -345,12 +308,12 @@ export function SiteStatsSection() {
           </div>
         </div>
         <div className="flex items-end justify-between gap-2.5 h-44">
-          {data.map((d) => (
+          {data.map((d, bi) => (
             <div key={d.day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
               <span className="text-[10px] font-bold text-muted">{faNum(d.visits)}</span>
               <div
                 className="st-bar w-full max-w-10 rounded-t-2xl rounded-b-md bg-gradient-to-t from-olive to-olive-soft/80"
-                style={{ height: `${(d.visits / max) * 100}%` }}
+                style={{ height: `${(d.visits / max) * 100}%`, "--bi": bi } as React.CSSProperties}
               />
               <span className="text-[10px] text-muted">{d.day}</span>
             </div>
@@ -363,7 +326,7 @@ export function SiteStatsSection() {
         <div className="card-soft p-6">
           <h3 className="font-extrabold text-ink mb-4">منابع ورودی</h3>
           <ul className="space-y-3.5">
-            {trafficSources.map((s) => (
+            {trafficSources.map((s, bi) => (
               <li key={s.label}>
                 <div className="flex items-center justify-between text-[12px] font-bold mb-1.5">
                   <span className="text-ink/75">{s.label}</span>
@@ -372,7 +335,7 @@ export function SiteStatsSection() {
                 <div className="h-2.5 rounded-full bg-cream2 overflow-hidden">
                   <div
                     className="st-line h-full rounded-full"
-                    style={{ width: `${s.value}%`, background: s.color }}
+                    style={{ width: `${s.value}%`, background: s.color, "--bi": bi } as React.CSSProperties}
                   />
                 </div>
               </li>
@@ -384,7 +347,7 @@ export function SiteStatsSection() {
         <div className="card-soft p-6">
           <h3 className="font-extrabold text-ink mb-4">پر بازدیدترین صفحات</h3>
           <ul className="space-y-3.5">
-            {topPages.map((p) => (
+            {topPages.map((p, bi) => (
               <li key={p.path}>
                 <div className="flex items-center justify-between text-[12px] font-bold mb-1.5">
                   <span className="text-ink/75" dir="ltr">{p.path}</span>
@@ -393,7 +356,7 @@ export function SiteStatsSection() {
                 <div className="h-2.5 rounded-full bg-cream2 overflow-hidden">
                   <div
                     className="st-line h-full rounded-full bg-gradient-to-l from-burgundy to-burgundy-soft"
-                    style={{ width: `${p.share}%` }}
+                    style={{ width: `${p.share}%`, "--bi": bi } as React.CSSProperties}
                   />
                 </div>
               </li>
@@ -413,35 +376,6 @@ export function SiteStatsSection() {
 /* ═══════════════════ آمار سئو ═══════════════════ */
 
 export function SeoStatsSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".se-card",
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: "power3.out" }
-      );
-      /* رسم خط نمودار با dashoffset */
-      if (pathRef.current) {
-        const len = pathRef.current.getTotalLength();
-        gsap.fromTo(
-          pathRef.current,
-          { strokeDasharray: len, strokeDashoffset: len },
-          { strokeDashoffset: 0, duration: 1.6, delay: 0.3, ease: "power2.inOut" }
-        );
-      }
-      gsap.fromTo(
-        ".se-row",
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.05, delay: 0.5, ease: "power2.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
   const clicks = seoTrend.map((d) => d.clicks);
   const totalClicks = clicks.reduce((s, c) => s + c, 0);
   const totalImpressions = seoTrend.reduce((s, d) => s + d.impressions, 0);
@@ -459,7 +393,7 @@ export function SeoStatsSection() {
   const areaD = `${lineD} L100,100 L0,100 Z`;
 
   return (
-    <div ref={ref} className="space-y-5">
+    <div className="anim-run space-y-5">
       {/* کارت‌های آمار سئو */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         <MiniStat icon={Eye} label="نمایش در ۱۴ روز" value={faNum(totalImpressions)} tone="text-olive bg-olive/10" />
@@ -490,8 +424,9 @@ export function SeoStatsSection() {
             ))}
             <path d={areaD} fill="url(#seoArea)" />
             <path
-              ref={pathRef}
+              className="se-path"
               d={lineD}
+              pathLength={100}
               fill="none"
               stroke="#47522e"
               strokeWidth="1.4"
@@ -527,8 +462,12 @@ export function SeoStatsSection() {
               </tr>
             </thead>
             <tbody>
-              {seoQueries.map((r) => (
-                <tr key={r.q} className="se-row border-t border-sand2/40">
+              {seoQueries.map((r, seBi) => (
+                <tr
+                  key={r.q}
+                  className="se-row border-t border-sand2/40"
+                  style={{ "--bi": seBi } as React.CSSProperties}
+                >
                   <td className="px-4 py-3 font-bold text-ink">{r.q}</td>
                   <td className="px-4 py-3 text-ink/70">{faNum(r.impressions)}</td>
                   <td className="px-4 py-3 text-ink/70">{faNum(r.clicks)}</td>
@@ -559,7 +498,6 @@ const SEO_LS = "vesna-seo-meta";
 
 export function SeoSection() {
   const { showToast } = useStore();
-  const ref = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState<string>("/");
   const [meta, setMeta] = useState<Record<string, PageMeta>>(() => {
     if (typeof window === "undefined") return defaultMeta;
@@ -571,39 +509,6 @@ export function SeoSection() {
     }
   });
 
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".so-block",
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power3.out" }
-      );
-      gsap.fromTo(
-        ".so-ring",
-        { strokeDashoffset: 999 },
-        { strokeDashoffset: 999 - 999 * 0.82 * 0, duration: 0 }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
-  /* انیمیشن حلقه‌ی امتیاز */
-  useEffect(() => {
-    const el = ref.current?.querySelector(".so-ring");
-    if (!el) return;
-    const score = 82;
-    const C = 999;
-    const tween = gsap.fromTo(
-      el,
-      { strokeDashoffset: C },
-      { strokeDashoffset: C * (1 - score / 100), duration: 1.6, delay: 0.4, ease: "power2.inOut" }
-    );
-    return () => {
-      tween.kill();
-    };
-  }, []);
-
   const save = () => {
     window.localStorage.setItem(SEO_LS, JSON.stringify(meta));
     showToast("تنظیمات سئو ذخیره شد");
@@ -612,7 +517,7 @@ export function SeoSection() {
   const current = meta[page] ?? defaultMeta[page];
 
   return (
-    <div ref={ref} className="space-y-5">
+    <div className="anim-run space-y-5">
       <div className="grid xl:grid-cols-[280px_1fr] gap-5">
         {/* حلقه‌ی امتیاز سئو */}
         <div className="so-block card-soft p-6 text-center">
@@ -767,19 +672,6 @@ export function ArticlesSection() {
   const { articles, addArticle, updateArticle, deleteArticle, resetArticles } = useStore();
   const [form, setForm] = useState<typeof emptyArticle | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".art-row",
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.05, ease: "power2.out" }
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, [articles.length]);
 
   const openAdd = () => setForm({ ...emptyArticle });
   const openEdit = (a: Article) =>
@@ -821,7 +713,7 @@ export function ArticlesSection() {
     updateArticle({ ...a, published: a.published === false });
 
   return (
-    <div ref={ref}>
+    <div key={articles.length} className="anim-run">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <h3 className="font-extrabold text-ink flex items-center gap-2">
           <Newspaper size={18} className="text-olive" />

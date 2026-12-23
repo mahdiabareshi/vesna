@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -15,7 +15,6 @@ import {
   LogOut,
   Leaf,
 } from "lucide-react";
-import gsap from "gsap";
 import { useStore } from "@/components/StoreContext";
 import {
   DashboardSection,
@@ -64,9 +63,8 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [checked, setChecked] = useState(false);
   const [pass, setPass] = useState("");
+  const [shake, setShake] = useState(0);
   const [tab, setTab] = useState<Tab>("dashboard");
-  const gateRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
 
   /* خواندن نشست از sessionStorage */
   useEffect(() => {
@@ -74,19 +72,7 @@ export default function AdminPage() {
     setChecked(true);
   }, []);
 
-  /* انیمیشن گیت ورود و پنل */
-  useEffect(() => {
-    const target = authed ? panelRef.current : gateRef.current;
-    if (!target) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        target,
-        { y: 34, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }
-      );
-    }, target);
-    return () => ctx.revert();
-  }, [authed, checked]);
+  /* انیمیشن ورود گیت و پنل با CSS (کلاس fx-rise روی هر دو) */
 
   const unlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,13 +82,7 @@ export default function AdminPage() {
       showToast("به پنل مدیریت وسنا خوش آمدید");
     } else {
       /* لرزش کارت با رمز اشتباه */
-      if (gateRef.current) {
-        gsap.fromTo(
-          gateRef.current,
-          { x: 0 },
-          { x: -9, duration: 0.09, repeat: 5, yoyo: true, ease: "power1.inOut", clearProps: "x" }
-        );
-      }
+      setShake((s) => s + 1);
       showToast("رمز عبور اشتباه است");
     }
     setPass("");
@@ -115,7 +95,8 @@ export default function AdminPage() {
   if (!authed) {
     return (
       <main className="min-h-[70vh] grid place-items-center px-4 pt-24 pb-16">
-        <div ref={gateRef} className="card-soft max-w-sm w-full p-8 text-center shadow-card">
+        <div className="fx-rise card-soft max-w-sm w-full p-8 text-center shadow-card">
+          <div key={shake} className={shake > 0 ? "fx-shake" : undefined}>
           <span className="mx-auto grid place-items-center w-16 h-16 rounded-full bg-burgundy text-cream">
             <ShieldCheck size={28} strokeWidth={1.6} />
           </span>
@@ -143,6 +124,7 @@ export default function AdminPage() {
           <p className="mt-5 text-[11px] text-muted">
             رمز نسخه نمایشی: <span dir="ltr" className="font-bold text-ink/70">admin123</span>
           </p>
+          </div>
         </div>
       </main>
     );
@@ -151,7 +133,7 @@ export default function AdminPage() {
   /* ── پوسته پنل ── */
   return (
     <main className="pt-24 md:pt-28 pb-16 md:pb-10 px-4 md:px-8 max-w-7xl mx-auto">
-      <div ref={panelRef} className="flex gap-6 items-start">
+      <div className="fx-rise flex gap-6 items-start">
         {/* سایدبار — دسکتاپ */}
         <aside className="hidden md:block w-60 shrink-0 card-soft p-4 sticky top-24">
           <div className="flex items-center gap-2.5 px-2 py-3">

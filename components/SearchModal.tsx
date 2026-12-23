@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, X, ArrowLeft, PackageSearch } from "lucide-react";
-import gsap from "gsap";
 import { useStore } from "./StoreContext";
 import { categoryName } from "@/lib/data";
 import { faPrice } from "@/lib/utils";
@@ -14,45 +13,18 @@ type Props = {
 };
 
 /**
- * مودال جست‌وجو — ورود پلکانی با GSAP، نتایج زنده حین تایپ،
+ * مودال جست‌وجو — ورود نرم با CSS، نتایج زنده حین تایپ،
  * بستن با Escape یا کلیک روی پس‌زمینه
  */
 export default function SearchModal({ open, onClose }: Props) {
   const { products, openProduct } = useStore();
   const [q, setQ] = useState("");
-  const overlay = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  /* انیمیشن ورود و خروج */
+  /* فوکوس خودکار هنگام باز شدن */
   useEffect(() => {
     if (!open) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        overlay.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.3, ease: "power2.out" }
-      );
-      gsap.fromTo(
-        panel.current,
-        { y: 40, opacity: 0, scale: 0.96, filter: "blur(6px)" },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          filter: "blur(0px)",
-          duration: 0.55,
-          ease: "power3.out",
-        }
-      );
-      gsap.fromTo(
-        ".search-row",
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.05, delay: 0.18, ease: "power2.out" }
-      );
-    });
     input.current?.focus();
-    return () => ctx.revert();
   }, [open]);
 
   /* بستن با Escape + قفل اسکرول صفحه */
@@ -85,16 +57,14 @@ export default function SearchModal({ open, onClose }: Props) {
 
   return (
     <div
-      ref={overlay}
-      className="fixed inset-0 z-[70] bg-olive-deep/45 backdrop-blur-sm"
+      className="fx-in fixed inset-0 z-[70] bg-olive-deep/45"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="جست‌وجو در محصولات"
     >
       <div
-        ref={panel}
-        className="mx-auto mt-20 md:mt-28 max-w-2xl px-4"
+        className="fx-modal mx-auto mt-20 md:mt-28 max-w-2xl px-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="card-soft overflow-hidden shadow-card">

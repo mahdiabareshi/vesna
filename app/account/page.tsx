@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   User,
@@ -13,7 +13,6 @@ import {
   LogIn,
   Info,
 } from "lucide-react";
-import gsap from "gsap";
 import PageHeader from "@/components/PageHeader";
 import { useStore } from "@/components/StoreContext";
 import { faPrice } from "@/lib/utils";
@@ -22,17 +21,6 @@ import { faPrice } from "@/lib/utils";
 export default function AccountPage() {
   const { user, login, logout, orders, wishlist } = useStore();
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (cardRef.current) {
-      gsap.fromTo(
-        cardRef.current,
-        { y: 34, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }
-      );
-    }
-  }, [user?.name]);
 
   const myOrders = user
     ? orders.filter(
@@ -68,7 +56,7 @@ export default function AccountPage() {
       <div className="mx-auto max-w-5xl px-4 md:px-8 mt-8">
         {!user ? (
           /* ── فرم ورود / ثبت‌نام نمایشی ── */
-          <div ref={cardRef} className="card-soft max-w-md mx-auto p-7 md:p-9">
+          <div key="login-card" className="fx-rise card-soft max-w-md mx-auto p-7 md:p-9">
             <span className="mx-auto grid place-items-center w-16 h-16 rounded-full bg-olive/10 text-olive">
               <LogIn size={26} strokeWidth={1.6} />
             </span>
@@ -131,7 +119,7 @@ export default function AccountPage() {
           /* ── پروفایل ── */
           <div className="grid gap-5 md:grid-cols-[320px_1fr] items-start">
             {/* کارت پروفایل */}
-            <div ref={cardRef} className="card-soft p-6 text-center">
+            <div key={user?.name ?? "guest2"} className="fx-rise card-soft p-6 text-center">
               <span className="mx-auto grid place-items-center w-20 h-20 rounded-full bg-burgundy text-cream text-3xl font-extrabold">
                 {user.name.trim().charAt(0)}
               </span>

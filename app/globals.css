@@ -160,3 +160,168 @@ body {
 .marquee-track:hover {
   animation-play-state: paused;
 }
+
+/* ─────────────────────────────────────────────
+   سیستم انیمیشن سبک (بدون GSAP) — فقط opacity و transform
+   تا اسکرول روی موبایل روان بماند
+   ───────────────────────────────────────────── */
+
+/* اسکرول نرم */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── کی‌فریم‌ها ── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(var(--ay, 28px)); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeRight { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(var(--ay, 30px)) scale(var(--as, 1)); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(42px) scale(0.965); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes popIn { 0% { opacity: 0; transform: scale(0) rotate(-90deg); } 65% { opacity: 1; transform: scale(1.1) rotate(3deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes badgePop { 0% { transform: scale(0.3); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes clipDown { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes imgZoom { from { transform: scale(1.16); } to { transform: scale(1); } }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes shakeX { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(7px); } }
+@keyframes floatA { from { transform: translateY(0) rotate(12deg); } to { transform: translateY(-12px) rotate(9deg); } }
+@keyframes floatB { from { transform: translateY(0); } to { transform: translateY(10px); } }
+@keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes partIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes navIn { from { opacity: 0; transform: translateY(90px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes navPop { 0% { transform: scale(0.9); } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes blobIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes clipRound { from { clip-path: inset(0 0 0 100% round 2.6rem); } to { clip-path: inset(0 0 0 0 round 2.6rem); } }
+
+/* ── کلاس‌های آماده ── */
+.fx-in { animation: fadeIn 0.45s ease both; }
+.fx-up { animation: fadeUp 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.fx-down { animation: fadeDown 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.fx-rise { animation: riseIn 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.fx-modal { animation: modalIn 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.fx-pop { animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.fx-badge { animation: badgePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.fx-clip { animation: clipDown 1s cubic-bezier(0.19, 1, 0.22, 1) both; }
+.fx-imgzoom { animation: imgZoom 1.3s cubic-bezier(0.19, 1, 0.22, 1) both; }
+.fx-shake { animation: shakeX 0.45s ease both; }
+.fx-page { animation: pageIn 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.fx-navin { animation: navIn 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.3s both; }
+.float-a { animation: floatA 3.4s ease-in-out infinite alternate; }
+.float-b { animation: floatB 4.2s ease-in-out infinite alternate; }
+
+/* ── استگر فرزندان (ورود پلکانی بدون جاوااسکریپت) ── */
+.stag > * { animation: fadeUp 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.stag-x > * { animation: fadeRight 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.stag-zoom > * { animation: riseIn 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; --as: 0.96; }
+.stag-pop > * { animation: navPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.stag > *:nth-child(1), .stag-x > *:nth-child(1), .stag-zoom > *:nth-child(1), .stag-pop > *:nth-child(1) { animation-delay: 0.04s; }
+.stag > *:nth-child(2), .stag-x > *:nth-child(2), .stag-zoom > *:nth-child(2), .stag-pop > *:nth-child(2) { animation-delay: 0.09s; }
+.stag > *:nth-child(3), .stag-x > *:nth-child(3), .stag-zoom > *:nth-child(3), .stag-pop > *:nth-child(3) { animation-delay: 0.14s; }
+.stag > *:nth-child(4), .stag-x > *:nth-child(4), .stag-zoom > *:nth-child(4), .stag-pop > *:nth-child(4) { animation-delay: 0.19s; }
+.stag > *:nth-child(5), .stag-x > *:nth-child(5), .stag-zoom > *:nth-child(5), .stag-pop > *:nth-child(5) { animation-delay: 0.24s; }
+.stag > *:nth-child(6), .stag-x > *:nth-child(6), .stag-zoom > *:nth-child(6), .stag-pop > *:nth-child(6) { animation-delay: 0.29s; }
+.stag > *:nth-child(7), .stag-x > *:nth-child(7), .stag-zoom > *:nth-child(7), .stag-pop > *:nth-child(7) { animation-delay: 0.34s; }
+.stag > *:nth-child(8), .stag-x > *:nth-child(8), .stag-zoom > *:nth-child(8), .stag-pop > *:nth-child(8) { animation-delay: 0.39s; }
+.stag > *:nth-child(9), .stag-x > *:nth-child(9), .stag-zoom > *:nth-child(9), .stag-pop > *:nth-child(9) { animation-delay: 0.44s; }
+.stag > *:nth-child(n+10) { animation-delay: 0.5s; }
+.stag-x > *:nth-child(n+10) { animation-delay: 0.5s; }
+.stag-zoom > *:nth-child(n+10) { animation-delay: 0.5s; }
+.stag-pop > *:nth-child(n+10) { animation-delay: 0.5s; }
+
+/* ── ظاهرشدن آرام محتوا هنگام اسکرول (جایگزین سبک Reveal) ── */
+.rv > * {
+  opacity: 0;
+  transform: translateY(var(--rv-y, 26px));
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.rv.rv-on > * { opacity: 1; transform: translateY(0); }
+
+/* خط طلایی که هنگام دیده‌شدن کشیده می‌شود */
+.dl { transform: scaleX(0); transform-origin: right center; transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1); }
+.dl.dl-on { transform: scaleX(1); }
+
+/* ── اسلایدر مجموعه ویژه ── */
+.hero-photo { transition: opacity 0.9s ease; }
+.hero-img { transition: transform 1.1s ease; }
+.hero-img.hi-active { transform: scale(1.06); }
+.hero-img.hi-idle { transform: scale(1.12); }
+.hero-shell { animation: riseIn 1s cubic-bezier(0.22, 0.61, 0.36, 1) both; --ay: 46px; --as: 0.97; }
+.hero-blob-in { animation: blobIn 1s cubic-bezier(0.19, 1, 0.22, 1) 0.3s both; }
+.hero-clip-in { animation: clipRound 1.2s cubic-bezier(0.19, 1, 0.22, 1) 0.35s both; }
+.slide-text > * { animation: partIn 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.slide-text > *:nth-child(1) { animation-delay: 0.05s; }
+.slide-text > *:nth-child(2) { animation-delay: 0.12s; }
+.slide-text > *:nth-child(3) { animation-delay: 0.19s; }
+.slide-text > *:nth-child(4) { animation-delay: 0.26s; }
+.slide-text > *:nth-child(5) { animation-delay: 0.33s; }
+
+/* ── پنجره جزئیات محصول ── */
+.pm-col > .pm-part { animation: partIn 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.pm-col > .pm-part:nth-child(1) { animation-delay: 0.2s; }
+.pm-col > .pm-part:nth-child(2) { animation-delay: 0.26s; }
+.pm-col > .pm-part:nth-child(3) { animation-delay: 0.32s; }
+.pm-col > .pm-part:nth-child(4) { animation-delay: 0.38s; }
+.pm-col > .pm-part:nth-child(5) { animation-delay: 0.44s; }
+.pm-col > .pm-part:nth-child(6) { animation-delay: 0.5s; }
+.pm-col > .pm-part:nth-child(7) { animation-delay: 0.56s; }
+.pm-col > .pm-part:nth-child(8) { animation-delay: 0.62s; }
+
+/* ── نتایج جست‌وجو ── */
+.search-row { animation: partIn 0.4s ease both; }
+.search-row:nth-child(1) { animation-delay: 0.12s; }
+.search-row:nth-child(2) { animation-delay: 0.17s; }
+.search-row:nth-child(3) { animation-delay: 0.22s; }
+.search-row:nth-child(4) { animation-delay: 0.27s; }
+.search-row:nth-child(5) { animation-delay: 0.32s; }
+.search-row:nth-child(6) { animation-delay: 0.37s; }
+
+/* ── سربرگ صفحات داخلی ── */
+.ph-part { animation: partIn 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+/* ── ردیف‌های لیستی که با تغییر داده دوباره انیمیت می‌شوند ── */
+.anim-run > .cart-row { animation: fadeRight 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.anim-run > .usr-row, .anim-run > .adm-row { animation: partIn 0.45s ease both; }
+.anim-run > .p-card { animation: riseIn 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; --as: 0.96; }
+.anim-run .st-card { animation: riseIn 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both; --ay: 22px; }
+.anim-run .st-bar { transform-origin: bottom center; animation: growY 0.9s cubic-bezier(0.19, 1, 0.22, 1) both; animation-delay: calc(0.25s + var(--bi, 0) * 0.06s); }
+.anim-run .st-line { transform-origin: right center; animation: growX 0.8s ease both; animation-delay: calc(0.4s + var(--bi, 0) * 0.1s); }
+.anim-run .dash-row { animation: fadeRight 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(0.25s + var(--bi, 0) * 0.05s); }
+.anim-run .dash-bar { transform-origin: bottom center; animation: growY 0.8s cubic-bezier(0.19, 1, 0.22, 1) both; animation-delay: calc(0.35s + var(--bi, 0) * 0.05s); }
+.anim-run .stat-card { animation: riseIn 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both; --ay: 26px; --as: 0.96; animation-delay: calc(var(--bi, 0) * 0.08s); }
+.anim-run > .usr-row:nth-child(1), .anim-run > .adm-row:nth-child(1) { animation-delay: 0.03s; }
+.anim-run > .usr-row:nth-child(2), .anim-run > .adm-row:nth-child(2) { animation-delay: 0.08s; }
+.anim-run > .usr-row:nth-child(3), .anim-run > .adm-row:nth-child(3) { animation-delay: 0.13s; }
+.anim-run > .usr-row:nth-child(n+4), .anim-run > .adm-row:nth-child(n+4) { animation-delay: 0.18s; }
+
+/* ── کارت‌های مجموعه‌ها با ورود هنگام اسکرول ── */
+.col-grid > .col-card { opacity: 0; transform: translateY(44px) scale(0.96); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.col-grid.rv-on > .col-card { opacity: 1; transform: translateY(0) scale(1); }
+
+/* ── حالت کاهش حرکت برای کاربرانی که ترجیح می‌دهند ── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── بخش آمار سئو: رسم خط نمودار و حلقه امتیاز (کاملاً CSS) ── */
+.anim-run .se-row { animation: partIn 0.4s ease both; animation-delay: calc(0.5s + var(--bi, 0) * 0.05s); }
+.se-path { stroke-dasharray: 100; animation: pathDraw 1.6s ease-in-out 0.3s both; }
+@keyframes pathDraw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.so-ring { animation: ringDraw 1.6s ease-in-out 0.4s both; }
+@keyframes ringDraw { from { stroke-dashoffset: 999; } to { stroke-dashoffset: 179.8; } }
+
+/* ── تاخیر پلکانی کارت‌های محصول ── */
+.anim-run > .p-card:nth-child(1) { animation-delay: 0.03s; }
+.anim-run > .p-card:nth-child(2) { animation-delay: 0.09s; }
+.anim-run > .p-card:nth-child(3) { animation-delay: 0.15s; }
+.anim-run > .p-card:nth-child(4) { animation-delay: 0.21s; }
+.anim-run > .p-card:nth-child(5) { animation-delay: 0.27s; }
+.anim-run > .p-card:nth-child(6) { animation-delay: 0.33s; }
+.anim-run > .p-card:nth-child(7) { animation-delay: 0.39s; }
+.anim-run > .p-card:nth-child(8) { animation-delay: 0.45s; }
+.anim-run > .p-card:nth-child(n+9) { animation-delay: 0.5s; }

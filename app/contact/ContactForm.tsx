@@ -1,32 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Send } from "lucide-react";
-import gsap from "gsap";
 
 /** فرم تماس و مشاوره رایگان */
 export default function ContactForm() {
-  const ref = useRef<HTMLFormElement>(null);
   const [sent, setSent] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.9,
-          ease: "power3.out",
-          delay: 0.25,
-        }
-      );
-    }, el);
-    return () => ctx.revert();
-  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +15,7 @@ export default function ContactForm() {
   };
 
   return (
-    <form ref={ref} onSubmit={submit} className="card-soft p-6 md:p-9 opacity-0">
+    <form onSubmit={submit} className="fx-up card-soft p-6 md:p-9" style={{ animationDelay: "0.25s", "--ay": "34px" } as React.CSSProperties}>
       <h2 className="text-xl font-extrabold text-olive-deep">درخواست مشاوره رایگان</h2>
       <p className="mt-2 text-xs leading-6 text-muted">
         فرم را پر کنید؛ کارشناسان ما برای انتخاب مبلمان متناسب با فضای شما با
